@@ -249,11 +249,24 @@ const pickDates = computed({
         :model-value="pickDates"
         :rules="[$valid.required('common.date')]">
         <DatePicker
+          v-if="state.type === 'multidate'"
+          v-model.range.number="pickDates"
+          :timezone="tz"
+          class="mx-auto"
+          :is-dark="theme.current?.value?.dark"
+          :locale="$i18n.locale"
+          :attributes="attributes"
+          is-inline
+          :min-date="!isAdmin ? today.toMillis() : undefined"
+          :initial-page="pickDates ? undefined : initialCalendarPage"
+          is-expanded
+        />
+        <DatePicker
+          v-if="state.type !== 'multidate'"
           v-model.number="pickDates"
           :timezone="tz"
           class="mx-auto"
           :is-dark="theme.current?.value?.dark"
-          :is-range="state.type === 'multidate'"
           :locale="$i18n.locale"
           :attributes="attributes"
           is-inline
