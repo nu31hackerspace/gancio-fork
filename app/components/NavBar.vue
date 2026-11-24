@@ -16,12 +16,12 @@ const { loggedIn } = useUserSession()
   </v-btn>
   <v-btn
     to='/export'
-    :aria-label="$t('common.share')"
+    :aria-label="$t('common.export')"
     variant='text'
     class="icon-button px-3 px-sm-4"
   >
-    <span class='d-none d-sm-block me-1'>{{$t('common.share')}}</span>
-    <v-icon icon='mdi-share-variant' />
+    <span class='d-none d-sm-block me-1'>{{$t('common.export')}}</span>
+    <v-icon icon='mdi-calendar-export' />
   </v-btn>
 </div>
 </template>

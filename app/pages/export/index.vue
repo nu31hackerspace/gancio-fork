@@ -4,7 +4,7 @@ const settings = useState<Settings>('settings')
 const { t } = useI18n()
 
 useHead({
-  title: settings.value.title + ' - ' + t('common.share')
+  title: settings.value.title + ' - ' + t('common.export')
 })
 
 const type = ref(route?.hash || 'feed')
@@ -82,7 +82,7 @@ const link = computed(() => {
 <template>
 <v-container class='pa-0 pa-md-3'>
   <div>
-    <v-card-title>{{$t('common.share')}}</v-card-title>
+    <v-card-title>{{$t('common.export')}}</v-card-title>
     <v-card-subtitle> {{$t('export.intro')}}</v-card-subtitle>
     <v-card-title class='mt-4'> {{$t('export.filter_title')}}</v-card-title>
     <v-card-subtitle> {{$t('export.filter_description')}}</v-card-subtitle>
