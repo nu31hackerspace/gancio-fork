@@ -31,6 +31,9 @@ const frequencies = computed(() => [
 ])
 
 // Component state
+const multiCal = ref(null)
+const singleCal = ref(null)
+
 interface ComponentState {
   type: 'normal' | 'multidate' | 'recurrent'
   // If editing an existing instance of a recurring event, the type cannot be
@@ -88,6 +91,11 @@ function resetState() {
     st.startDate = ev.start_datetime * 1000
     st.startTime = DateTime.fromSeconds(ev.start_datetime, dtOpts.value)
       .toFormat('HH:mm')
+    if (evType == 'multidate') {
+      multiCal.value?.move(st.startDate)
+    } else {
+      singleCal.value?.move(st.startDate)
+    }
   } else {
     st.startDate = st.startTime = null
   }
@@ -250,6 +258,7 @@ const pickDates = computed({
         :rules="[$valid.required('common.date')]">
         <DatePicker
           v-if="state.type === 'multidate'"
+          ref="multiCal"
           v-model.range.number="pickDates"
           :timezone="tz"
           class="mx-auto"
@@ -263,6 +272,7 @@ const pickDates = computed({
         />
         <DatePicker
           v-if="state.type !== 'multidate'"
+          ref="singleCal"
           v-model.number="pickDates"
           :timezone="tz"
           class="mx-auto"
