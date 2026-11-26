@@ -31,5 +31,13 @@
         "content_ANON": "Unha visitante denunciou o evento <strong>{{event.title}}</strong>:<br/><blockquote>{{message}}</blockquote><br/><br/><a href='{{{url}}}'>Abrir moderación</a>",
         "content_AUTHOR": "A creadora do evento <strong>{{event.title}}</strong> escribiu:<br/><blockquote>{{message}}</blockquote><br/><br/><a href='{{{url}}}'>Abrir moderación</a>",
         "content_ADMIN": "A administración comentou acerca do evento <strong>{{event.title}}</strong>:<br/><blockquote>{{message}}</blockquote><br/><br/><a href='{{{url}}}'>Abrir moderación</a>"
+    },
+    "change_email": {
+        "subject": "Confirma o teu novo correo",
+        "content": "Ola, se solicitaches utilizar este enderezo de correo para a túa conta en {{config.title}}. <a href='{{{config.baseurl}}}/change_email/{{token}}'>Preme aquí</a> para confirmalo. A ligazón é válida durante un día, ignora este correo se non fixeches esta solicitude."
+    },
+    "email_changed": {
+        "subject": "Cambiouse o teu enderezo de correo",
+        "content": "Ola, cambiouse o correo da túa conta en <a href='{{{config.baseurl}}}'>{{config.title}}</a> pasando a ser {{new_email}}. Se non fixeches esta solicitude, escríbenos a {{config.admin_email}}."
     }
 }
