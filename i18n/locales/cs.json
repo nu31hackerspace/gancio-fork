@@ -169,7 +169,10 @@
         "enable_federation_quoting": "Povolit citování událostí z fediverse",
         "enable_federation_quoting_help": "Uživatelé budou moci citovat události z tého instance na fediverse",
         "open_ended_event_default_duration": "Interní výchozí trvání událostí",
-        "open_ended_event_default_duration_hint": "Výchozí trvání událostí v hodinách. Toto bude použito interně při vyhledávání událostí bez konce, které stále mohou probíhat."
+        "open_ended_event_default_duration_hint": "Výchozí trvání událostí v hodinách. Toto bude použito interně při vyhledávání událostí bez konce, které stále mohou probíhat.",
+        "announcement_is_disabled": "Toto oznámení není viditelné veřejnosti",
+        "smtp_credentials_title": "Údaje SMTP",
+        "plugin_test_description": "Otestujte konfiguraci pro ověření, že vše funguje"
     },
     "common": {
         "related": "Příbuzné",
@@ -299,7 +302,9 @@
         "convert_draft": "Převést na koncept",
         "publish": "Zveřejnit",
         "draft": "Koncept",
-        "dark_mode": "Tmavý režim"
+        "dark_mode": "Tmavý režim",
+        "date": "Datum",
+        "error": "Chyba"
     },
     "export": {
         "email_description": "Můžeš dostávat události které tě zajímají na e-mail.",
@@ -369,7 +374,7 @@
         "same_day": "Události ve zvoleném datu",
         "recurrent_description": "Vybrat frekvenci a dny",
         "import_URL": "Importovat z URL",
-        "remove_media_confirmation": "Chceš opravdu odstranit obrázek?",
+        "remove_media_confirmation": "Opravdu chcete odstranit obrázek?",
         "each_month": "Každý měsíc",
         "remove_confirmation": "Opravdu chcete odstranit událost „<strong>{event}</strong>“?",
         "tag_description": "Štítek",
@@ -389,13 +394,20 @@
         "recurrent_1y_days": "{months} {days} každý rok",
         "anon_description_without_registration": "Událost můžete přidat, ale bude muset být zkontrolována, aby bylo potvrzeno, že není nevhodná.\nPo odeslání ji nebude možné upravit.<br/><br/>\nSvou událost můžete přidat, zkontrolujeme ji co nejdříve to půjde.",
         "cancelled": "Tato událost byla zrušena",
-        "postponed": "Odloženo",
+        "postponed": "Tato událost byla odložena, nové datum bude oznámeno",
         "moved_online": "Přesunuto online",
-        "rescheduled": "Přesunuto",
-        "tentative": "Předběžné",
+        "rescheduled": "Tato událost byla přesunuta",
+        "tentative": "Tato událost je předběžná a ještě není potvrzená",
         "reannounce": "Znovu oznámit",
         "reannounce_description": "Máme znovu oznámit (boostnout) tuto událost do federace?",
-        "cancel_description": "Tato událost bude veřejně označena jako zrušená."
+        "cancel_description": "Tato událost bude veřejně označena jako zrušená.",
+        "status": "Stav",
+        "status_scheduled": "Naplánováno",
+        "status_cancelled": "Zrušeno",
+        "status_postponed": "Odloženo",
+        "status_rescheduled": "Přesunuto",
+        "status_moved_online": "Online",
+        "status_tentative": "Předběžné"
     },
     "validators": {
         "latitude": "Zadejte platnou zeměpisnou šířku (-90 < šířka < 90)",
@@ -431,7 +443,13 @@
         "update_confirm": "Chcete uložit změny?",
         "danger_section": "Nebezpečná sekce",
         "change_password": "Změnit heslo",
-        "remove_account_confirm": "Chystáte se trvale odstranit svůj účet"
+        "remove_account_confirm": "Chystáte se trvale odstranit svůj účet",
+        "change_email": "Změnit e-mail",
+        "new_email": "Nový e-mail",
+        "change_email_sent": "Na novou adresu jsme odeslali potvrzovací odkaz: váš e-mail bude změněn po jeho otevření.",
+        "confirm_email_change": "Potvrzení nového e-mailu",
+        "confirm_email_change_description": "Stiskněte tlačítko pro použití této adresy u vašeho účtu.",
+        "email_changed": "Váš e-mail byl změněn."
     },
     "confirm": {
         "valid": "Váš účet byl potvrzen, nyní se můžete <a href=\"/login\">přihlásit</a>",
@@ -459,7 +477,8 @@
         "error": "Chyba: ",
         "description": "Sociální hnutí by se měla organizovat a samofinancovat.<br/>\n<br/>Než budete moci zveřejňovat události, <strong>musí být váš účet schválen</strong>. Mějte na paměti, že <strong>za tímto webem stojí skuteční lidé</strong>, takže nám prosím napište pár vět o tom, jaké akce budete chtít zveřejňovat.",
         "complete": "Registrace byla potvrzena.",
-        "first_user": "Admin vytvořen"
+        "first_user": "Admin vytvořen",
+        "disabled": "Registrace je zakázána"
     },
     "auth": {
         "fail": "Přihlášení se nezdařilo. Opravdu jste zadali správné heslo?",
