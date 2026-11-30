@@ -24,5 +24,5 @@ import { requireRole } from '~~/server/lib/auth'
  */
 export default defineEventHandler(async (evt) => {
   await requireRole(evt, ['admin', 'editor'])
-  return Announcement.findAll()
+  return Announcement.findAll({ raw: true })
 })

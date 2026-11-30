@@ -9,14 +9,14 @@ const form = ref()
 
 const loading = ref(false)
 const announcement = reactive<AnnouncementAPI>({ title: '', announcement: '', visible: false })
-const headers = [
+const headers = computed(() => [
   { value: 'title', title: t('common.title') },
-  { value: 'actions', title: t('common.actions'), align: 'end', sortable: false }
-]
+  { value: 'actions', title: t('common.actions'), align: 'end' as const, sortable: false }
+])
 
-const { data: announcements, refresh } = await useFetch<Announcement[]>('/api/announcements/list')
+const { data: announcements, refresh } = await useFetch('/api/announcements/list')
 
-function edit(newAnnouncement: Announcement) {
+function edit(newAnnouncement: AnnouncementAPI) {
   announcement.title = newAnnouncement.title
   announcement.announcement = newAnnouncement.announcement
   announcement.id = newAnnouncement.id
@@ -32,7 +32,7 @@ function openDialog() {
   dialog.value = true
 }
 
-async function toggle(announcement: Announcement) {
+async function toggle(announcement: AnnouncementAPI) {
   try {
     announcement.visible = !announcement.visible
     await $fetch(`/api/announcements/${announcement.id}`, { method: 'PUT', body: announcement })
@@ -42,7 +42,7 @@ async function toggle(announcement: Announcement) {
   }
 }
 
-async function remove(announcement: Announcement) {
+async function remove(announcement: AnnouncementAPI) {
   const ret = await $confirm('admin.delete_announcement_confirm')
   if (!ret) {
     return
@@ -82,7 +82,7 @@ async function save() {
 
   <v-dialog v-model='dialog' width='800px' :fullscreen='$vuetify.display?.mobile'>
     <v-card>
-      <v-card-title> {{ t('admin.new_announcement') }}</v-card-title>
+      <v-card-title> {{ editing ? announcement.title : t('admin.new_announcement') }}</v-card-title>
       <v-card-text class='px-0'>
         <v-form ref='form' v-model='valid'>
           <v-text-field
@@ -91,7 +91,7 @@ async function save() {
             :label='t("common.title")' />
           <CoreEditor
             v-model='announcement.announcement' class='v-col-12' label="Content"
-            border no-save max-height='400px' :placeholder="t('common.description')" />
+            no-save max-height='400px' :placeholder="t('common.description')" />
         </v-form>
       </v-card-text>
       <v-card-actions>

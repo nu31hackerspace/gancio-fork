@@ -875,7 +875,7 @@ export class Page extends Model<
   @Attribute(DataTypes.INTEGER.UNSIGNED)
   @PrimaryKey
   @AutoIncrement
-  declare readonly id: CreationOptional<number>
+  declare id: CreationOptional<number>
 
   @Attribute(DataTypes.STRING)
   declare title: string
@@ -889,7 +889,7 @@ export class Page extends Model<
   @Attribute(DataTypes.STRING)
   @Index
   @Unique
-  declare slug: string
+  declare slug: CreationOptional<string>
 
   @BeforeCreate
   static async generateSlug(page: Page) {
