@@ -31,5 +31,13 @@
         "subject": "Moderace události [{{event.title}}]",
         "content_ADMIN": "Administrátor okomentoval událost <strong>{{event.title}}</strong>:<br/><blockquote>{{message}}</blockquote><br/><br/><a href='{{{url}}}'>Otevřít moderaci</a>",
         "content_AUTHOR": "Autor události <strong>{{event.title}}</strong> napsal:<br/><blockquote>{{message}}</blockquote><br/><br/><a href='{{{url}}}'>Otevřít moderaci</a>"
+    },
+    "change_email": {
+        "subject": "Potvrďte svůj nový e-mail",
+        "content": "Dobrý den, požádali jste o použití této adresy u vašeho účtu na webu {{config.title}}. <a href='{{{config.baseurl}}}/change_email/{{token}}'>Klikněte sem</a> pro potvrzení. Odkaz bude platný jeden den, ignorujte tento e-mail, pokud jste o něj nepožádali."
+    },
+    "email_changed": {
+        "subject": "Váš e-mail byl změněn",
+        "content": "Dobrý den, e-mail vašeho účtu na webu <a href='{{{config.baseurl}}}'>{{config.title}}</a> byl změněn na {{new_email}}. Pokud jste o tuto změnu nepožádali, napište nám na {{config.admin_email}}."
     }
 }

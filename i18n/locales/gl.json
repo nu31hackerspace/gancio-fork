@@ -130,7 +130,9 @@
         "convert_draft": "Convertir en borrador",
         "publish": "Publicar",
         "draft": "Borrador",
-        "dark_mode": "Modo escuro"
+        "dark_mode": "Modo escuro",
+        "date": "Data",
+        "error": "Erro"
     },
     "recover": {
         "not_valid_code": "Algo fallou."
@@ -153,7 +155,8 @@
         "complete": "É preciso confirmar o rexistro.",
         "first_user": "Creada Admin",
         "description": "Os movementos sociais deberían organizarse e auto-financiarse.<br/>\n<br/>Antes de poder publicar, <strong> a conta debe ser aprobada</strong>, ten en conta que <strong> detrás desta web hai persoas reais</strong>, así que escribe un par de liñas para coñecer o tipo de eventos que che gustaría publicar.",
-        "error": "Erro: "
+        "error": "Erro: ",
+        "disabled": "Desactivouse crear novas contas"
     },
     "event": {
         "media_description": "Podes engadir un folleto (optativo)",
@@ -231,13 +234,20 @@
         "each_year": "Cada ano",
         "anon_description_without_registration": "Podes engadir un evento, pero terá que ser revisado para confirmar que é un evento axeitado.\nNon poderás editalo despois de telo enviado.<br/><br/>\nAdiante con isto, envía o evento e revisarémolo o máis axiña posible.",
         "cancelled": "Cancelouse este evento",
-        "postponed": "Adiado",
+        "postponed": "Adiouse o evento, comunicarase a nova data",
         "moved_online": "Pasou a en liña",
-        "rescheduled": "Reprogramado",
-        "tentative": "Proposta",
+        "rescheduled": "Reprogramouse o evento",
+        "tentative": "Este evento é unha proposta, aínda non está confirmado",
         "reannounce": "Volver a anunciar",
         "reannounce_description": "Deberiamos volver a anunciar (promover) este evento na federación?",
-        "cancel_description": "Este evento vaise marcar como cancelado."
+        "cancel_description": "Este evento vaise marcar como cancelado.",
+        "status": "Estado",
+        "status_scheduled": "Programado",
+        "status_cancelled": "Cancelado",
+        "status_postponed": "Adiado",
+        "status_rescheduled": "Reprogramado",
+        "status_moved_online": "En liña",
+        "status_tentative": "Proposto"
     },
     "admin": {
         "place_description": "Se escribiches mal o lugar ou enderezo, podes cambialo.<br/>Cambiará o enderezo de tódolos eventos actuais e pasados asociados a este lugar.",
@@ -414,7 +424,10 @@
         "enable_federation_quoting": "Permitir que se citen os eventos desde o fediverso",
         "enable_federation_quoting_help": "As usuarias van poder citar eventos desta instancia no fediverso",
         "open_ended_event_default_duration": "Duración interna predeterminada para o evento",
-        "open_ended_event_default_duration_hint": "Duración predeterminada en horas para o evento. Isto utilízase internamente para buscar eventos con final aberto que se estean celebrando."
+        "open_ended_event_default_duration_hint": "Duración predeterminada en horas para o evento. Isto utilízase internamente para buscar eventos con final aberto que se estean celebrando.",
+        "announcement_is_disabled": "Este anuncio non é visible para o público",
+        "smtp_credentials_title": "Credenciais SMTP",
+        "plugin_test_description": "Proba a configuración para ver se todo funciona correctamente"
     },
     "auth": {
         "not_confirmed": "Aínda non foi confirmado…",
@@ -426,7 +439,13 @@
         "remove_account": "Ao premer o seguinte botón vas eliminar túa conta. Os eventos que publicaches permanecerán.",
         "password_updated": "Contrasinal cambiado.",
         "remove_account_confirm": "Vas eliminar permanentemente a túa conta",
-        "update_confirm": "Queres gardar as modificacións?"
+        "update_confirm": "Queres gardar as modificacións?",
+        "change_email": "Cambia o teu enderezo",
+        "new_email": "Novo enderezo",
+        "change_email_sent": "Enviamos unha ligazón para confirmar o novo enderezo: o teu correo vai cambiar cando a abras.",
+        "confirm_email_change": "Confirma o teu novo correo",
+        "confirm_email_change_description": "Preme no botón para utilizar este enderezo para a túa conta.",
+        "email_changed": "Cambiouse o enderezo de correo."
     },
     "error": {
         "nick_taken": "Este alcume xa está a ser utilizado.",
