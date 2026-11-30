@@ -84,7 +84,7 @@ async function save() {
     <v-card>
       <v-card-title> {{ t('admin.new_announcement') }}</v-card-title>
       <v-card-text class='px-0'>
-        <v-form ref='form' v-model='valid' validate-on="lazy" @submit.prevent='save'>
+        <v-form ref='form' v-model='valid'>
           <v-text-field
             v-model='announcement.title' class='v-col-12'
             :rules="[$valid.required('common.title')]"

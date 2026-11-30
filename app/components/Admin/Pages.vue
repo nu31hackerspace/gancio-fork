@@ -95,7 +95,7 @@ async function toggle(page) {
     <v-card>
       <v-card-title>{{ $t('admin.new_page') }}</v-card-title>
       <v-card-text class="px-0">
-        <v-form ref="form" v-model="valid" validate-on='lazy' @submit.prevent="save">
+        <v-form ref="form" v-model="valid">
           <v-text-field
             v-model="page.title"
             class="v-col-12"
