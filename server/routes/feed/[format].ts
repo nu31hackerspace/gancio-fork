@@ -2,7 +2,7 @@ import { defineEventHandler, getQuery, getValidatedRouterParams, createError, se
 
 import { exportICS } from '~~/server/services/ics'
 import { exportFeed } from '~~/server/services/rss'
-import { Event, publicSettings } from '~~/server/services'
+import { Collection, Event, getMaxLastModifieds, publicSettings, publicSettingsLastModified } from '~~/server/services'
 import { formatSchema } from '~~/server/types/validator'
 import { useLogger } from '~~/server/lib/logger'
 import { getEvents, mapEvents } from '~~/server/services/events'
@@ -22,12 +22,22 @@ export default defineEventHandler(async (evt) => {
     opt.include_description = true
   }
 
-  if (await handleCache(evt, Event)) return
+  const lastModified = getMaxLastModifieds([
+    await Event.max('updatedAt') as Date | undefined,
+    await Collection.max('updatedAt') as Date | undefined,
+    publicSettingsLastModified['collection_in_home']
+  ])
+  if (await handleCache(evt, lastModified)) return
+
+  // an explicit collection (e.g. from /feed/:format/collection/:name), else the one in home if no other filter is set
+  const collection = typeof opt.collection === 'string' && opt.collection
+    ? opt.collection
+    : publicSettings.collection_in_home && !(opt.tags || opt.places || opt.query) ? publicSettings.collection_in_home : ''
 
   let events: Event[]
-  if (publicSettings.collection_in_home && !(opt.tags || opt.places || opt.query)) {
-    log.debug('get collection events', publicSettings.collection_in_home)
-    events = await getCollectionEvents({ name: publicSettings.collection_in_home, ...opt })
+  if (collection) {
+    log.debug('get collection events', collection)
+    events = await getCollectionEvents({ ...opt, name: collection })
   } else {
     events = await getEvents(opt)
   }

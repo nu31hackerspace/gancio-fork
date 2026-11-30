@@ -15,7 +15,7 @@ useHead({
   ]
 })
 
-const { data: events } = await useFetch<EventAPI[]>(`/api/collections/${encodeURIComponent(route.params.name)}`)
+const { data: events } = await useFetch<EventAPI[]>(`/api/collections/${encodeURIComponent(route.params.name as string)}`)
 
 </script>
 <template>

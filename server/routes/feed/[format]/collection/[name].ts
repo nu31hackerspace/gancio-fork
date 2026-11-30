@@ -1,5 +1,8 @@
-import { defineEventHandler, getRouterParams, sendRedirect } from 'h3'
+import { defineEventHandler, getRequestURL, getRouterParams, sendRedirect } from 'h3'
 export default defineEventHandler((evt) => {
-  const { format, name } = getRouterParams(evt)
-  return sendRedirect(evt, `/feed/${format}?collection=${name}`, 302)
+  const { format, name } = getRouterParams(evt, { decode: true })
+  // keep the other query parameters (e.g. start, max, show_recurrent)
+  const { searchParams } = getRequestURL(evt)
+  searchParams.set('collection', name as string)
+  return sendRedirect(evt, `/feed/${format}?${searchParams}`, 302)
 })
