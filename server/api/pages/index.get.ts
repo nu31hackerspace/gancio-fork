@@ -24,5 +24,5 @@ import { Page } from '~~/server/services'
  */
 export default defineEventHandler(async (evt) => {
   await requireAdmin(evt)
-  return Page.findAll()
+  return Page.findAll({ raw: true })
 })

@@ -32,5 +32,5 @@ import { Announcement } from '~~/server/services'
 export default defineEventHandler(async (evt) => {
   enableCors(evt)
   if (await handleCache(evt, Announcement)) return
-  return Announcement.findAll({ where: { visible: true }, attributes: ['title', 'id'] })
+  return Announcement.findAll({ where: { visible: true }, attributes: ['title', 'id'], raw: true })
 })

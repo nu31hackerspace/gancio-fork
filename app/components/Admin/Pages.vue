@@ -7,12 +7,12 @@ const valid = ref(false)
 const dialog = ref(false)
 const editing = ref(false)
 const loading = ref(false)
-const headers = [
+const headers = computed(() => [
   { value: 'title', title: t('common.title') },
-  { value: 'actions', title: t('common.actions'), align: 'end', sortable: false }
-]
+  { value: 'actions', title: t('common.actions'), align: 'end' as const, sortable: false }
+])
 
-const page = reactive({ title: '', content: '' })
+const page = reactive<PageAPI>({ title: '', content: '', visible: true })
 const { data: pages, refresh } = await useFetch('/api/pages')
 
 function openDialog () {
@@ -22,7 +22,7 @@ function openDialog () {
   dialog.value = true
 }
 
-function edit(p) {
+function edit(p: PageAPI) {
   page.title = p.title
   page.content = p.content
   page.id = p.id
@@ -61,7 +61,7 @@ async function save() {
   loading.value = false
 }
 
-async function remove(page) {
+async function remove(page: PageAPI) {
   const ret = await $confirm('admin.delete_page_confirm', { title: page.title })
   if (!ret) {
     return
@@ -75,7 +75,7 @@ async function remove(page) {
   }
 }
 
-async function toggle(page) {
+async function toggle(page: PageAPI) {
   try {
     page.visible = !page.visible
     await $fetch(`/api/pages/${page.id}`, {
@@ -93,9 +93,9 @@ async function toggle(page) {
 <div class="d-flex flex-column ga-2">
   <v-dialog v-model="dialog" width="800px" :fullscreen="$vuetify.display?.mobile">
     <v-card>
-      <v-card-title>{{ $t('admin.new_page') }}</v-card-title>
+      <v-card-title>{{ editing ? page.title : $t('admin.new_page') }}</v-card-title>
       <v-card-text class="px-0">
-        <v-form ref="form" v-model="valid" validate-on='lazy' @submit.prevent="save">
+        <v-form ref="form" v-model="valid">
           <v-text-field
             v-model="page.title"
             class="v-col-12"
@@ -105,9 +105,8 @@ async function toggle(page) {
           <CoreEditor
             v-model="page.content"
             class="v-col-12"
-            label="Content"
+            :label="$t('common.content')"
             height="250px"
-            border
             no-save
             :placeholder="$t('common.description')"
           />
@@ -137,7 +136,7 @@ async function toggle(page) {
 
   <div>
     <v-data-table
-      v-if="pages.length"
+      v-if="pages"
       :hide-default-footer="pages.length<10"
       :headers="headers"
       :items="pages"

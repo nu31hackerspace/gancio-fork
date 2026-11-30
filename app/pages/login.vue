@@ -63,7 +63,6 @@ async function forgot () {
             <v-text-field
               ref="emailInput"
               v-model='credentials.email'
-              validate-on="blur"
               :rules='$valid.email'
               autofocus
               :label='$t("common.email")'

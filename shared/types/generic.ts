@@ -1,3 +1,4 @@
+import type { SerializeObject } from 'nitropack'
 import type { CreationAttributes } from '@sequelize/core'
 import type { PostalAddress } from '~~/server/federation/types'
 import type { Announcement, Event, Place, Recurrent } from '~~/server/services/db'
@@ -25,7 +26,8 @@ declare module 'vue' {
   }
 }
 
-export type AnnouncementAPI = CreationAttributes<Announcement>
+export type AnnouncementAPI = SerializeObject<CreationAttributes<Announcement>>
+export type PageAPI = SerializeObject<CreationAttributes<Page>>
 
 // front end place representation
 export type PlaceAPI = Omit<CreationAttributes<Place>, 'createdAt' | 'updatedAt'>
