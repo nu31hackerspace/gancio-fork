@@ -26,11 +26,20 @@ describe('Database URL configuration', () => {
 
     const fromObject = DbSchema.parse({
       dialect: 'postgresql',
-      url: 'postgresql://bob:pw@localhost:5433/mydb'
+      url: 'postgresql://bob:pw@localhost:5433/mydb?sslmode=require'
     })
     expect(fromObject).toEqual({
       dialect: 'postgres',
-      url: 'postgresql://bob:pw@localhost:5433/mydb'
+      url: 'postgresql://bob:pw@localhost:5433/mydb?ssl=true'
+    })
+    const sequelizeSslMode = new Sequelize(fromObject as Options<AbstractDialect>)
+    expect(sequelizeSslMode.options.replication.write).toMatchObject({
+      host: 'localhost',
+      port: 5433,
+      user: 'bob',
+      password: 'pw',
+      database: 'mydb',
+      ssl: true
     })
   })
 

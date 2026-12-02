@@ -81,10 +81,24 @@ export const DbSchema = z.union([
     }
   }
 
+  let url = raw.url
+  if (dialect === 'postgres' && parsedUrl.searchParams.has('sslmode')) {
+    const sslmode = parsedUrl.searchParams.get('sslmode')
+    parsedUrl.searchParams.delete('sslmode')
+    if (!parsedUrl.searchParams.has('ssl')) {
+      if (sslmode === 'disable') {
+        parsedUrl.searchParams.set('ssl', 'false')
+      } else if (sslmode && ['prefer', 'require', 'verify-ca', 'verify-full'].includes(sslmode)) {
+        parsedUrl.searchParams.set('ssl', 'true')
+      }
+    }
+    url = parsedUrl.toString()
+  }
+
   return {
     ...raw,
     dialect,
-    url: raw.url
+    url
   }
 })
 
