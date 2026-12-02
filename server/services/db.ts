@@ -59,23 +59,48 @@ const log = useLogger('sequelize')
 
 let sequelize: Sequelize | undefined
 
+function redactDbConfig(dbConfig: typeof config.db) {
+  const redacted = { ...dbConfig }
+  if (redacted.password) {
+    redacted.password = '***'
+  }
+  if (redacted.url) {
+    try {
+      const parsed = new URL(redacted.url)
+      if (parsed.password) {
+        parsed.password = '***'
+      }
+      redacted.url = parsed.toString()
+    } catch {
+      redacted.url = '***'
+    }
+  }
+  return redacted
+}
+
 export async function connect() {
   if (sequelize) {
     return sequelize
   }
-  if ('sqlite3' === config.db.dialect) {
-    log.info(`Connecting to sqlite db ${config.db.storage}`)
-  } else {
-    log.info(`Connecting to ${config.db.dialect} host: ${config.db.host}:${config.db.port} database: ${config.db.database}`)
-  }
 
   try {
-    sequelize = new Sequelize(config.db as Options<AbstractDialect>)
+    const dbOptions = config.db.dialect === 'sqlite3' && config.db.storage === ':memory:'
+      ? { ...config.db, pool: { max: 1, idle: Infinity, maxUses: Infinity } }
+      : config.db
+    sequelize = new Sequelize(dbOptions as Options<AbstractDialect>)
+    if ('sqlite3' === config.db.dialect) {
+      log.info(`Connecting to sqlite db ${config.db.storage}`)
+    } else {
+      const conn = sequelize.options.replication.write as { host?: string, port?: number, database?: string }
+      const host = conn.port ? `${conn.host}:${conn.port}` : conn.host
+      log.info(`Connecting to ${config.db.dialect} host: ${host} database: ${conn.database}`)
+    }
     await sequelize.authenticate()
     log.info('Connection has been established successfully.')
     sequelize.addModels([Announcement, Place, Event, EventMetadata, Tag, User, Instance, APUser, Setting, Collection, Filter, Resource, Page, Notification, Message, OAuthToken, APKey])
   } catch (error) {
-    console.error('Unable to connect to the database:', config.db, error)
+    sequelize = undefined
+    console.error('Unable to connect to the database:', redactDbConfig(config.db), error)
     process.exit(1)
   }
 

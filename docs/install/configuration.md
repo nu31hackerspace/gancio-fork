@@ -14,13 +14,20 @@ The configuration file shoud be a `.json` or a `.js` file and could be specified
 ```
 
 ## Database
-DB configuration, look [here](https://sequelize.org/v6/class/src/sequelize.js~Sequelize.html#instance-constructor-constructor) for options.
+DB configuration, look [here](https://sequelize.org/docs/v7/getting-started/) for options.
 ```json
   "db": {
     "dialect": "sqlite",
     "storage": "/tmp/db.sqlite"
   }
 ```
+You can also connect using a database URL (supports `postgres://` / `postgresql://`, `mariadb://`, and `sqlite:` / `sqlite3:`):
+```json
+  "db": {
+    "url": "postgres://gancio:password@localhost:5432/gancio"
+  }
+```
+or directly as a string (`"db": "postgres://gancio:password@localhost:5432/gancio"`), or via the `GANCIO_DB_URL` (or `DATABASE_URL`) environment variable.
 ## Upload path
 Where to save images  
 `"upload_path": "./uploads"`

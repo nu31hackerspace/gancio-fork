@@ -11,19 +11,81 @@ export const isTest = process.env.VITEST == 'true'
 
 const PortSchema = z.coerce.number().int().positive()
 
-const DialectSchema = z.enum(['sqlite', 'sqlite3', 'mariadb', 'postgresql', 'postgres'])
-  .default('sqlite3')
+const DialectNameSchema = z.enum(['sqlite', 'sqlite3', 'mariadb', 'postgresql', 'postgres'])
   .transform(t => t === 'sqlite' ? 'sqlite3' : (t === 'postgresql' ? 'postgres' : t))
+const DialectSchema = DialectNameSchema.default('sqlite3')
 const LogLevelSchema = z.enum(['fatal', 'error', 'warn', 'warning', 'normal', 'info', 'debug', 'trace']).optional().default('debug')
 
-export const DbSchema = z.object({
-  dialect: DialectSchema,
-  storage: z.string().transform(absolutizePath).optional(),
+function absolutizeStorage(path?: string): string {
+  return path === ':memory:' ? path : absolutizePath(path)
+}
+
+const DbObjectSchema = z.object({
+  url: z.string().min(1).optional(),
+  dialect: DialectNameSchema.optional(),
+  storage: z.string().transform(absolutizeStorage).optional(),
   host: z.string().optional(),
   port: PortSchema.optional(),
   user: z.string().optional(),
   password: z.string().optional(),
   database: z.string().optional()
+})
+
+export const DbSchema = z.union([
+  z.string().min(1).transform((url): z.infer<typeof DbObjectSchema> => ({ url })),
+  DbObjectSchema
+]).transform((raw, ctx) => {
+  if (!raw.url) {
+    return {
+      ...raw,
+      dialect: raw.dialect ?? ('sqlite3' as const)
+    }
+  }
+
+  const normalizedInputUrl = /^sqlite3?:\/\/:memory:$/i.test(raw.url)
+    ? 'sqlite::memory:'
+    : raw.url
+
+  let parsedUrl: URL
+  try {
+    parsedUrl = new URL(normalizedInputUrl)
+  } catch {
+    ctx.addIssue({ code: 'custom', path: ['url'], message: 'Invalid database URL' })
+    return z.NEVER
+  }
+
+  const scheme = parsedUrl.protocol.slice(0, -1).toLowerCase()
+  const schemeDialect = DialectNameSchema.safeParse(scheme)
+  if (!schemeDialect.success) {
+    ctx.addIssue({ code: 'custom', path: ['url'], message: `Unsupported database URL protocol: "${scheme}"` })
+    return z.NEVER
+  }
+
+  const dialect = schemeDialect.data
+  if (raw.dialect && raw.dialect !== dialect) {
+    ctx.addIssue({ code: 'custom', path: ['dialect'], message: `Database dialect "${raw.dialect}" does not match URL protocol "${scheme}"` })
+    return z.NEVER
+  }
+
+  if (dialect === 'sqlite3') {
+    const rawStorage = `${parsedUrl.host}${decodeURIComponent(parsedUrl.pathname)}`
+    if (!rawStorage && !raw.storage) {
+      ctx.addIssue({ code: 'custom', path: ['url'], message: 'SQLite database URL must specify a storage path' })
+      return z.NEVER
+    }
+    const { url: _url, ...rest } = raw
+    return {
+      ...rest,
+      dialect,
+      storage: raw.storage || absolutizeStorage(rawStorage)
+    }
+  }
+
+  return {
+    ...raw,
+    dialect,
+    url: raw.url
+  }
 })
 
 export const ConfigSchema = z.object({
@@ -77,19 +139,37 @@ export function runtimeResolve(path: string) {
 // read the .env
 dotenv.config({ quiet: true, path: isTest ? '.env.test' : '.env' })
 
-const dialect = DialectSchema.parse(process.env.GANCIO_DB_DIALECT || 'sqlite3')
-const isSqlite = dialect === 'sqlite3'
-const db = DbSchema.parse({
-  dialect,
-  ...(isSqlite && { storage: process.env.GANCIO_DB_STORAGE || 'gancio.sqlite' }),
-  ...(!isSqlite && {
-    host: process.env.GANCIO_DB_HOST || 'localhost',
-    port: process.env.GANCIO_DB_PORT || 3306,
-    user: process.env.GANCIO_DB_USERNAME || 'root',
-    password: process.env.GANCIO_DB_PASSWORD || '',
-    database: process.env.GANCIO_DB_DATABASE || 'gancio'
+export function parseEnvDb(env: Record<string, string | undefined> = process.env) {
+  const url = env.GANCIO_DB_URL || env.DATABASE_URL
+  if (url) {
+    return DbSchema.parse({
+      url,
+      ...(env.GANCIO_DB_DIALECT && { dialect: env.GANCIO_DB_DIALECT }),
+      ...(env.GANCIO_DB_STORAGE && { storage: env.GANCIO_DB_STORAGE }),
+      ...(env.GANCIO_DB_HOST && { host: env.GANCIO_DB_HOST }),
+      ...(env.GANCIO_DB_PORT && { port: env.GANCIO_DB_PORT }),
+      ...(env.GANCIO_DB_USERNAME && { user: env.GANCIO_DB_USERNAME }),
+      ...(env.GANCIO_DB_PASSWORD && { password: env.GANCIO_DB_PASSWORD }),
+      ...(env.GANCIO_DB_DATABASE && { database: env.GANCIO_DB_DATABASE })
+    })
+  }
+
+  const dialect = DialectSchema.parse(env.GANCIO_DB_DIALECT || 'sqlite3')
+  const isSqlite = dialect === 'sqlite3'
+  return DbSchema.parse({
+    dialect,
+    ...(isSqlite && { storage: env.GANCIO_DB_STORAGE || 'gancio.sqlite' }),
+    ...(!isSqlite && {
+      host: env.GANCIO_DB_HOST || 'localhost',
+      port: env.GANCIO_DB_PORT || 3306,
+      user: env.GANCIO_DB_USERNAME || 'root',
+      password: env.GANCIO_DB_PASSWORD || '',
+      database: env.GANCIO_DB_DATABASE || 'gancio'
+    })
   })
-})
+}
+
+const db = parseEnvDb()
 
 // prepare a default configuration
 const defaultConfig: Config = {
@@ -158,7 +238,7 @@ export function get(): Config {
 
   // read configuration file
   let configuration = {}
-  const config_path = absolutizePath(process.env.config_path || (isTest ? `./tests/config.${dialect}.json` : './config.json'))
+  const config_path = absolutizePath(process.env.config_path || (isTest ? `./tests/config.${db.dialect}.json` : './config.json'))
   if (fs.existsSync(config_path)) {
     console.warn(`Reading configuration from: ${config_path}`)
     const configContent = fs.readFileSync(config_path, 'utf-8')
