@@ -1,5 +1,7 @@
 Dockerfile
+docker-stack.yml
 .git
+.github
 node_modules
 webcomponents
 yunohost

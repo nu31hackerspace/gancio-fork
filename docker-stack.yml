@@ -1,0 +1,30 @@
+version: "3.8"
+
+services:
+  app:
+    image: ${IMAGE_REPOSITORY}:${GIT_COMMIT_SHA}
+    environment:
+      - BASEURL=${BASEURL}
+      - GANCIO_HOST=0.0.0.0
+      - GANCIO_PORT=13120
+      - GANCIO_DB_DIALECT=postgres
+      - GANCIO_DB_URL=${DATABASE_URL}
+      - NUXT_SESSION_PASSWORD=${NUXT_SESSION_PASSWORD}
+    volumes:
+      - gancio-data:/app/data
+    networks:
+      - infra_reverse-proxy
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+      restart_policy:
+        condition: any
+        delay: 5s
+
+volumes:
+  gancio-data:
+
+networks:
+  infra_reverse-proxy:
+    external: true
