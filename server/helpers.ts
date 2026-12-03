@@ -1,4 +1,3 @@
-import { get as getConfig } from './services/config'
 import sharp from 'sharp'
 import path from 'path'
 import crypto from 'crypto'
@@ -12,12 +11,13 @@ import { createReadStream } from 'fs'
 import { stat } from 'fs/promises'
 import { handleCache } from './lib/API'
 import type { Media } from './services'
+import { getFile, putFile, sendStoredFile } from './services/storage'
+import { saveEventImage } from './lib/parseMultipartForm'
 import type { ZodError } from 'zod'
 
 const window = new JSDOM('').window
 const domPurify = DOMPurify(window)
 const log = useLogger('helper')
-const config = getConfig()
 
 domPurify.addHook('beforeSanitizeElements', (node) => {
   if (node.hasAttribute && node.hasAttribute('href')) {
@@ -70,31 +70,26 @@ export function safeResolvePath(rootPath: string, untrustedRelativePath: string)
 
 /**
  * used to copy local images on cloned events
- * note that we cannot use copyFile because we need
- * image information in any case (height/width/size)
  * */
 export async function getImageFromLocalURL(imagePath: string, name: string, focalpoint?: [number, number]): Promise<Media> {
-  // create a new random name
+  const [original, originalThumb] = await Promise.all([getFile(imagePath), getFile(`thumb/${imagePath}`)])
+  if (!original) {
+    throw createError({ statusCode: 400, message: `Image ${imagePath} not found` })
+  }
+
   const filename = crypto.randomBytes(16).toString('hex') + '.jpg'
+  await Promise.all([
+    putFile(filename, original.data, original.mime_type),
+    putFile(`thumb/${filename}`, (originalThumb ?? original).data, original.mime_type)
+  ])
 
-  const originalFilename = safeResolvePath(config.upload_path, imagePath)
-  const newFilename = path.resolve(config.upload_path, filename)
-
-  const originalThumbFilename = safeResolvePath(path.resolve(config.upload_path, 'thumb'), imagePath)
-  const newThumbFilename = path.resolve(config.upload_path, 'thumb', filename)
-
-  // copy the original image into the new one
-  const info = await sharp(originalFilename).jpeg({ mozjpeg: true }).toFile(newFilename)
-  // copy the thumb
-  await sharp(originalThumbFilename).jpeg({ quality: 95, mozjpeg: true }).toFile(newThumbFilename)
-
-  // get the information
+  const meta = await sharp(original.data).metadata()
   return {
     name,
     url: filename,
-    ...(info?.height && ({ height: info.height })),
-    ...(info?.width && ({ width: info.width })),
-    ...(info?.size && ({ size: info.size })),
+    ...(meta.height && ({ height: meta.height })),
+    ...(meta.width && ({ width: meta.width })),
+    size: original.size,
     focalpoint
   }
 }
@@ -105,32 +100,12 @@ export async function getImageFromURL(url: string, name: string, focalpoint?: [n
   log.debug(`getImageFromURL ${url}`)
 
   const response = ensureOk(await safeFetch(url, { maxSize: MAX_IMAGE_SIZE }))
-
-  const filename = crypto.randomBytes(16).toString('hex')
-  const image = sharp(response.body, { failOn: 'error' })
-  const promises = [
-    image.clone().rotate().resize(500, null, { withoutEnlargement: true }).jpeg({ mozjpeg: true })
-      .toFile(path.resolve(config.upload_path, 'thumb', filename + '.jpg')),
-    image.clone().rotate().resize(1200, null, { withoutEnlargement: true })
-      .jpeg({ quality: 95, mozjpeg: true }).toFile(path.resolve(config.upload_path, filename + '.jpg'))
-  ]
-
-  return Promise.all(promises)
-    .then((res) => {
-      const info = res[1]
-      return {
-        name,
-        url: filename + '.jpg',
-        ...(info?.height && ({ height: info.height })),
-        ...(info?.width && ({ width: info.width })),
-        ...(info?.size && ({ size: info.size })),
-        focalpoint
-      }
-    })
-    .catch((err) => {
-      log.error(err)
-      throw err
-    })
+  try {
+    return await saveEventImage(sharp(response.body, { failOn: 'error' }), name, focalpoint)
+  } catch (err) {
+    log.error(err)
+    throw err
+  }
 }
 
 export function isSameOrigin(a: string, b: string) {
@@ -147,7 +122,7 @@ export function isHiddenService(domain: string) {
 }
 
 /**
- * Serves a static file
+ * Serves a static file from the filesystem (used for bundled defaults)
  * Sets appropriate Content-Type and cache headers based on the file.
  * Streams the file content to the client.
  *
@@ -166,6 +141,19 @@ export async function serveFile(event: H3Event, path: string) {
   if (await handleCache(event, s)) return
   return sendStream(event, createReadStream(path))
 }
+
+/**
+ * Serves a file stored in the database, falling back to a bundled static file
+ * when `key` is empty or missing.
+ */
+export async function serveStoredFile(event: H3Event, key: string | undefined | null, fallbackPath: string) {
+  if (key) {
+    const ret = await sendStoredFile(event, key)
+    if (ret !== false) return ret ?? undefined
+  }
+  return serveFile(event, fallbackPath)
+}
+
 /** get the first zod error as string */
 export function getFirstZodError (e: ZodError): string {
   const firstIssue = e.issues?.[0]

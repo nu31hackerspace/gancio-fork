@@ -97,7 +97,7 @@ export async function connect() {
     }
     await sequelize.authenticate()
     log.info('Connection has been established successfully.')
-    sequelize.addModels([Announcement, Place, Event, EventMetadata, Tag, User, Instance, APUser, Setting, Collection, Filter, Resource, Page, Notification, Message, OAuthToken, APKey])
+    sequelize.addModels([Announcement, Place, Event, EventMetadata, Tag, User, Instance, APUser, Setting, Collection, Filter, Resource, Page, Notification, Message, OAuthToken, APKey, StoredFile])
   } catch (error) {
     sequelize = undefined
     console.error('Unable to connect to the database:', redactDbConfig(config.db), error)
@@ -735,6 +735,38 @@ export class APKey extends Model<
 
   @BelongsTo(() => APUser, { foreignKey: 'apUserApId', targetKey: 'ap_id' })
   declare APUser: NonAttribute<APUser>
+}
+
+/**
+ * Binary files (event images, thumbnails, logo, header and fallback image)
+ * stored directly in the database.
+ * `path` is the public relative path, e.g. `abc.jpg`, `thumb/abc.jpg`, `custom_logo.png`
+ */
+@Table({
+  tableName: 'files'
+})
+export class StoredFile extends Model<
+  InferAttributes<StoredFile>,
+  InferCreationAttributes<StoredFile>
+> {
+  @Attribute(DataTypes.STRING)
+  @PrimaryKey
+  declare path: string
+
+  @Attribute(DataTypes.STRING)
+  @NotNull
+  declare mime_type: string
+
+  @Attribute(DataTypes.INTEGER)
+  @NotNull
+  declare size: number
+
+  @Attribute(DataTypes.BLOB)
+  @NotNull
+  declare data: Buffer
+
+  declare createdAt: CreationOptional<Date>
+  declare updatedAt: CreationOptional<Date>
 }
 
 @Table({

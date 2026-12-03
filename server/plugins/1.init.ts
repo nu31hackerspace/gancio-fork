@@ -8,7 +8,7 @@ import { useLogger } from '../lib/logger'
 import { loadSettings, publicSettings } from '../services/settings'
 import { useTaskManager } from '../services/taskManager'
 import { disconnect, connect, runMigrations } from '../services/db'
-import { useCreateDirectoryStructure } from '../services/directories'
+import { importLegacyUploads } from '../services/storage'
 
 export default defineNitroPlugin(async (nitroApp: NitroApp) => {
   nitroApp.hooks.hook('close', async () => {
@@ -24,8 +24,8 @@ export default defineNitroPlugin(async (nitroApp: NitroApp) => {
     log.info('Loading settings')
     await loadSettings()
 
-    log.info('Checking directory structure')
-    useCreateDirectoryStructure()
+    log.info('Importing legacy uploads into the database')
+    await importLegacyUploads().catch(e => log.warn(`Legacy uploads import failed: ${String(e)}`))
 
     if (!isTest) {
       log.info('Loading task manager')

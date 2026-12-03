@@ -1,7 +1,6 @@
 import { type H3Event, type MultiPartData, readMultipartFormData } from 'h3'
-import { get as getConfig } from '../services/config'
-import path from 'path'
-import sharp from 'sharp'
+import { putFile } from '../services/storage'
+import sharp, { type Sharp } from 'sharp'
 import { useLogger } from './logger'
 import { z } from 'zod'
 import type { Media } from '../services'
@@ -51,46 +50,48 @@ export async function parseMultipartFormData(event: H3Event) {
 }
 
 export async function saveUploadedImage(image: MultiPartData, dest: 'custom_logo' | 'custom_header_image' | 'custom_fallback_image') {
-  const config = getConfig()
-  const baseImgPath = path.resolve(config.upload_path, dest)
-
   // convert and resize to png
-  sharp(image.data)
+  const data = await sharp(image.data)
     .rotate()
     .resize(400)
     .png({ quality: 90 })
-    .toFile(baseImgPath + '.png', (err) => {
-      if (err) {
-        log.error(err)
-      }
-    })
+    .toBuffer()
 
-  return baseImgPath + '.png'
+  return putFile(dest + '.png', data, 'image/png')
 }
 
 export async function saveUploadedEventImage(image: MultiPartData, name: string, focalpoint: [number, number]): Promise<Media | undefined> {
-  const config = getConfig()
-  const filename = crypto.randomUUID() + '.jpg'
-  const sharpStream = sharp(image.data, { failOn: 'error' })
-  const promises = [
-    sharpStream.clone().rotate().resize(500, null, { withoutEnlargement: true })
-      .jpeg({ mozjpeg: true, progressive: true }).toFile(path.resolve(config.upload_path, 'thumb', filename)),
-    sharpStream.clone().rotate().resize(1200, null, { withoutEnlargement: true })
-      .jpeg({ quality: 95, mozjpeg: true, progressive: true }).toFile(path.resolve(config.upload_path, filename))
-  ]
-
   try {
-    const res = await Promise.all(promises)
-    const info = res[1]
-    return {
-      name,
-      url: filename,
-      height: info?.height,
-      width: info?.width,
-      size: info?.size,
-      focalpoint
-    }
+    return await saveEventImage(sharp(image.data, { failOn: 'error' }), name, focalpoint)
   } catch (e) {
     log.error(e)
+  }
+}
+
+/**
+ * Store an event image (resized to 1200px) and its thumbnail (500px) as jpeg
+ * and return the related Media
+ */
+export async function saveEventImage(image: Sharp, name: string, focalpoint?: [number, number]): Promise<Media> {
+  const filename = crypto.randomUUID() + '.jpg'
+  const [thumb, normal] = await Promise.all([
+    image.clone().rotate().resize(500, null, { withoutEnlargement: true })
+      .jpeg({ mozjpeg: true, progressive: true }).toBuffer({ resolveWithObject: true }),
+    image.clone().rotate().resize(1200, null, { withoutEnlargement: true })
+      .jpeg({ quality: 95, mozjpeg: true, progressive: true }).toBuffer({ resolveWithObject: true })
+  ])
+
+  await Promise.all([
+    putFile(`thumb/${filename}`, thumb.data, 'image/jpeg'),
+    putFile(filename, normal.data, 'image/jpeg')
+  ])
+
+  return {
+    name,
+    url: filename,
+    ...(normal.info.height && { height: normal.info.height }),
+    ...(normal.info.width && { width: normal.info.width }),
+    ...(normal.info.size && { size: normal.info.size }),
+    focalpoint
   }
 }
